@@ -11,6 +11,7 @@
     "preview": "vite preview",
     "data:mock": "node scripts/mock-data.mjs",
     "data:collect": "node --env-file-if-exists=.env scripts/collect.mjs",
+    "data:items": "node --env-file-if-exists=.env scripts/collect-items.mjs",
     "lint": "oxlint",
     "test": "node --test test/*.test.mjs"
   },

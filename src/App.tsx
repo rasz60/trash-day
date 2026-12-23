@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useState } from 'react';
-import { loadCachedRegion, loadIndex, loadRegion, loadSelection, saveCachedRegion, saveSelection } from './lib/data';
+import { loadCachedRegion, loadIndex, loadItems, loadRegion, loadSelection, saveCachedRegion, saveSelection } from './lib/data';
 import { resolveSelection } from './lib/schedule';
+import type { ItemData } from './lib/items';
 import { useBack } from './lib/back';
 import { loadPushKinds, pushAvailable, savePushKinds } from './lib/push';
 import type { DataIndex, RegionData, Selection } from './lib/types';
 import { Home } from './screens/Home';
+import { Items } from './screens/Items';
 import { Picker } from './screens/Picker';
 
 type View =
@@ -17,6 +19,9 @@ export default function App() {
   const [index, setIndex] = useState<DataIndex | null>(null);
   const [view, setView] = useState<View>({ name: 'loading' });
   const [changing, setChanging] = useState(false);
+  const [items, setItems] = useState<ItemData | null>(null);
+  /** 열려 있으면 처음 보여줄 검색어 */
+  const [finding, setFinding] = useState<string | null>(null);
   useBack(changing, () => setChanging(false));
 
   const load = useCallback(async () => {
@@ -45,7 +50,10 @@ export default function App() {
     setView({ name: 'home', region, sel: now, offline: !fresh });
   }, []);
 
-  useEffect(() => void load(), [load]);
+  useEffect(() => {
+    void load();
+    void loadItems().then(setItems);
+  }, [load]);
 
   const pick = async (region: RegionData, sel: Selection) => {
     await saveSelection(sel).catch(() => {});
@@ -68,8 +76,24 @@ export default function App() {
   }
   if (view.name === 'pick') return <Picker index={index!} notice={view.notice} onPick={pick} />;
   if (changing && index) return <Picker index={index} onPick={pick} onCancel={() => setChanging(false)} />;
+  if (finding !== null && items) {
+    const found = resolveSelection(view.region, view.sel);
+    if (found) {
+      return (
+        <Items
+          data={items}
+          schedule={found.schedule}
+          place={view.region.sgg || view.region.sido}
+          initial={finding}
+          onClose={() => { setFinding(null); window.scrollTo(0, 0); }}
+        />
+      );
+    }
+  }
   return (
     <Home
+      items={items?.items ?? []}
+      onFind={(name) => { setFinding(name); window.scrollTo(0, 0); }}
       key={`${view.sel.region}-${view.sel.spot}-${view.sel.schedule}`}
       index={index}
       region={view.region}

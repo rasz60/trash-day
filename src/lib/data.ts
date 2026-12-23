@@ -1,4 +1,5 @@
 import { appStorage } from './storage';
+import type { ItemData } from './items';
 import type { DataIndex, RegionData, Selection } from './types';
 
 /**
@@ -18,6 +19,10 @@ async function getJson<T>(path: string): Promise<T> {
 }
 export const loadIndex = () => getJson<DataIndex>('index.json');
 export const loadRegion = (code: string) => getJson<RegionData>(`r/${code}.json`);
+
+/** 품목 사전. 아직 수집되지 않았으면 null이고, 앱에서는 메뉴를 숨겨요. */
+export const loadItems = () =>
+  getJson<ItemData>('items.json').then((d) => (Array.isArray(d?.items) && d.items.length ? d : null)).catch(() => null);
 
 const parse = <T,>(s: string | null): T | null => {
   try {

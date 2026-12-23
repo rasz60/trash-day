@@ -5,6 +5,7 @@ import { PushCard } from '../components/PushCard';
 import { AD_CONFIG } from '../config/ads';
 import { BRAND } from '../config/brand';
 import { pushAvailable } from '../lib/push';
+import { itemOfDay, waysOf, waysText, type Item } from '../lib/items';
 import {
   addDays, DAY_NAMES, daysText, kstNow, KINDS, mayBeOff, plain, rangeText, resolveSelection, spotTitle, statusOf, timeText,
   type KstNow, type Status,
@@ -60,10 +61,12 @@ interface Props {
   region: RegionData;
   sel: Selection;
   offline: boolean;
+  items: Item[];
+  onFind: (name: string) => void;
   onChange?: () => void;
 }
 
-export function Home({ index, region, sel, offline, onChange }: Props) {
+export function Home({ index, region, sel, offline, items, onFind, onChange }: Props) {
   const now = useNow();
   const [toast, setToast] = useState('');
   useEffect(() => {
@@ -81,6 +84,7 @@ export function Home({ index, region, sel, offline, onChange }: Props) {
   const [top, big] = headline(schedule, now);
   const holiday = mayBeOff(schedule.off, now.date);
   const tomorrowHoliday = holiday ? null : mayBeOff(schedule.off, addDays(now.date, 1));
+  const daily = itemOfDay(items, now.date);
   const old = spot.date && Date.parse(now.date) - Date.parse(spot.date) > OLD_DAYS * 86_400_000;
   const places = spot.places.slice(0, 5).map(plain).join(', ') + (spot.places.length > 5 ? ` 외 ${spot.places.length - 5}곳` : '');
 
@@ -113,6 +117,12 @@ export function Home({ index, region, sel, offline, onChange }: Props) {
         {tomorrowHoliday && <p className="hero-note">내일은 {because(tomorrowHoliday)} 수거하지 않을 수 있어요.</p>}
       </section>
 
+      {items.length > 0 && (
+        <button className="find" onClick={() => onFind('')}>
+          <Icon name="search" /><span>이건 어떻게 버리지? 품목 찾기</span>
+        </button>
+      )}
+
       <section className="kinds">
         {KINDS.map((k) => {
           const rule = schedule[k.id];
@@ -133,6 +143,13 @@ export function Home({ index, region, sel, offline, onChange }: Props) {
           );
         })}
       </section>
+
+      {daily && (
+        <button className="card daily" onClick={() => onFind(daily.name)}>
+          <span><small>오늘의 분리배출</small><b>{daily.name}</b><small>{waysText(waysOf(daily)) || '배출 방법 보기'}</small></span>
+          <Icon name="right" size={18} />
+        </button>
+      )}
 
       <section className="card">
         <h2>요일별 배출표</h2>

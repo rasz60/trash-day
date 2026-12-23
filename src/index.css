@@ -94,6 +94,26 @@ footer .old { color: #9a5200; font-weight: 600; }
 .ad-slot { margin-top: 10px; } .ad-slot.pending { height: 0; margin: 0; overflow: hidden; }
 .ad-placeholder { border: 1px dashed #bcc4cb; border-radius: 14px; padding: 22px; text-align: center; font-size: 13px; color: var(--text-3); }
 
+/* 품목 찾기 */
+.find { display: flex; align-items: center; gap: 8px; width: 100%; margin-top: 10px; background: #fff; border: 1.5px solid var(--green); border-radius: 14px; padding: 14px; color: var(--text-2); font-weight: 600; }
+.find svg { color: var(--green); }
+.daily { display: flex; width: 100%; align-items: center; justify-content: space-between; }
+.daily span { display: grid; } .daily small { font-size: 13px; color: var(--text-3); } .daily svg { color: var(--text-3); }
+.daily b { font-size: 17px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.chips button, .often button { background: #fff; border-radius: 999px; padding: 9px 13px; font-size: 14px; font-weight: 600; color: var(--text-2); }
+.chips button[aria-pressed='true'] { background: var(--green); color: #fff; }
+.often { margin-top: 20px; } .often h2 { font-size: 15px; margin-bottom: 8px; } .often div { display: flex; flex-wrap: wrap; gap: 6px; }
+.items summary { list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; cursor: pointer; }
+.items summary::-webkit-details-marker { display: none; }
+.items summary > svg { color: var(--text-3); }
+.items details[open] summary > svg { transform: rotate(180deg); }
+.item-body { padding: 0 16px 16px; font-size: 15px; }
+.item-body ul { padding-left: 18px; display: grid; gap: 6px; }
+.item-body ul li + li { border: 0; }
+.item-days { background: var(--green-weak); border-radius: 12px; padding: 12px 14px; margin-top: 12px; font-size: 14px; }
+.item-days p { margin-top: 4px; } .item-days span { color: var(--text-2); margin-right: 8px; }
+
 /* 공통 */
 .center { min-height: 80vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 24px; text-align: center; color: var(--text-2); }
 .center-title { font-size: 19px; font-weight: 700; color: var(--text); }

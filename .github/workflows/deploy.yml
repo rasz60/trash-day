@@ -52,6 +52,14 @@ jobs:
           echo "::warning::수집에 실패해 기존 데이터를 유지해요. 위 단계의 로그를 확인하세요."
           node scripts/fallback.mjs "https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/data"
 
+      # 배출 정보 수집이 폴더를 새로 만들기 때문에 그다음에 실행해요. 실패해도 배포는 계속돼요.
+      - name: 품목 사전 수집 (7일마다)
+        if: env.HAS_KEY == 'true'
+        continue-on-error: true
+        env:
+          DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
+        run: node scripts/collect-items.mjs "https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/data"
+
       - run: npm run build
         env:
           VITE_DATA_URL: ./data

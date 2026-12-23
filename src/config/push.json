@@ -1,0 +1,6 @@
+{
+  "_comment": "배출일 토스 알림 설정. 세 값이 모두 있어야 앱에 알림 메뉴가 보여요. supabaseAnonKey는 앱에 들어가는 공개 키예요. service_role 키는 절대 여기에 넣지 마세요. templateCode는 콘솔 푸시알림 캠페인의 발송 코드예요.",
+  "supabaseUrl": "",
+  "supabaseAnonKey": "",
+  "templateCode": ""
+}

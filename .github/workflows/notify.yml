@@ -1,0 +1,28 @@
+name: 배출일 알림 발송
+
+on:
+  schedule:
+    # 매일 한국시간 오후 5시 13분 (UTC 08:13). 밤 9시 이후 발송은 다음 날로 밀려요.
+    - cron: '13 8 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: notify
+  cancel-in-progress: false
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node scripts/notify.mjs "https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/data"
+        env:
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          TOSS_MTLS_CERT: ${{ secrets.TOSS_MTLS_CERT }}
+          TOSS_MTLS_KEY: ${{ secrets.TOSS_MTLS_KEY }}

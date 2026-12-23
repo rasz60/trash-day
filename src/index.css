@@ -111,6 +111,7 @@ footer .old { color: #9a5200; font-weight: 600; }
 .item-body { padding: 0 16px 16px; font-size: 15px; }
 .item-body ul { padding-left: 18px; display: grid; gap: 6px; }
 .item-body ul li + li { border: 0; }
+.item-body li small { display: block; }
 .item-days { background: var(--green-weak); border-radius: 12px; padding: 12px 14px; margin-top: 12px; font-size: 14px; }
 .item-days p { margin-top: 4px; } .item-days span { color: var(--text-2); margin-right: 8px; }
 

@@ -1,11 +1,11 @@
 import { useMemo, useState } from 'react';
 import { Icon } from '../components/Icon';
 import { showInAppBack, useBack } from '../lib/back';
-import { oftenItems, searchItems, sentences, WAYS, waysOf, waysText, type Item, type ItemData, type Way } from '../lib/items';
+import { noteOf, oftenItems, searchItems, termsOf, WAYS, waysOf, type Item, type ItemData, type Way } from '../lib/items';
 import { daysText, KINDS, plain, rangeText } from '../lib/schedule';
 import type { Schedule } from '../lib/types';
 
-const MAX_ROWS = 50;
+const MAX_ROWS = 80;
 
 interface Props {
   data: ItemData;
@@ -24,7 +24,9 @@ export function Items({ data, schedule, place, initial = '', onClose }: Props) {
   const often = useMemo(() => oftenItems(data.items), [data]);
   const rows = useMemo(() => {
     const ways = new Map(all.map((x) => [x.item, x.ways]));
-    return searchItems(data.items, query).map((item) => ({ item, ways: ways.get(item)! })).filter((x) => !way || x.ways.includes(way));
+    return searchItems(data.items, query).map((item) => ({ item, ways: ways.get(item)! })).filter((x) => !way || x.ways.includes(way))
+      // 고른 분류로만 버리는 품목을 먼저 보여줘요
+      .sort((a, b) => (way ? a.ways.length - b.ways.length : 0));
   }, [all, data, query, way]);
   const contact = [schedule.dept, schedule.tel].filter(Boolean).join(' ');
 
@@ -56,7 +58,7 @@ export function Items({ data, schedule, place, initial = '', onClose }: Props) {
               <summary>
                 <span className="spot">
                   <b>{item.name}</b>
-                  {ways.length > 0 && <small className="days">{waysText(ways)}</small>}
+                  <small className="days">{termsOf(item.how).join(' · ')}</small>
                 </span>
                 <Icon name="down" size={16} />
               </summary>
@@ -73,7 +75,7 @@ export function Items({ data, schedule, place, initial = '', onClose }: Props) {
         {rows.length > MAX_ROWS && <li className="empty">{rows.length.toLocaleString('ko-KR')}개 중 {MAX_ROWS}개만 보여드려요. 검색해서 좁혀주세요.</li>}
       </ul>
       <footer>
-        <p>배출 방법 분류는 공식 안내 문구에 나온 말을 기준으로 나눴어요. 지역에 따라 기준이 다를 수 있어요.</p>
+        <p>지역에 따라 배출 기준이 다를 수 있어요.</p>
         <p>출처: {data.source}</p>
       </footer>
     </main>
@@ -81,11 +83,15 @@ export function Items({ data, schedule, place, initial = '', onClose }: Props) {
 }
 
 function Detail({ item, ways, schedule, place }: { item: Item; ways: Way[]; schedule: Schedule; place: string }) {
+  const terms = termsOf(item.how);
   const kinds = KINDS.filter((k) => ways.includes(k.id));
   const bulk = ways.includes('bulk') && plain(schedule.bulk.how || schedule.bulk.place);
   return (
     <div className="item-body">
-      <ul>{sentences(item.how).map((s, i) => <li key={i}>{s}</li>)}</ul>
+      <ul>
+        {terms.map((t) => <li key={t}><b>{t}</b>{noteOf(t) && <small>{noteOf(t)}</small>}</li>)}
+      </ul>
+      {terms.length > 1 && <p className="caption">재질이나 크기, 상태에 맞는 방법으로 버려요.</p>}
       {(kinds.length > 0 || bulk) && (
         <div className="item-days">
           <b>{place} 배출일</b>

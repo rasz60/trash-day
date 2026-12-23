@@ -5,7 +5,7 @@ import { PushCard } from '../components/PushCard';
 import { AD_CONFIG } from '../config/ads';
 import { BRAND } from '../config/brand';
 import { pushAvailable } from '../lib/push';
-import { itemOfDay, waysOf, waysText, type Item } from '../lib/items';
+import { itemOfDay, termsOf, type Item } from '../lib/items';
 import {
   addDays, DAY_NAMES, daysText, kstNow, KINDS, mayBeOff, plain, rangeText, resolveSelection, spotTitle, statusOf, timeText,
   type KstNow, type Status,
@@ -146,7 +146,7 @@ export function Home({ index, region, sel, offline, items, onFind, onChange }: P
 
       {daily && (
         <button className="card daily" onClick={() => onFind(daily.name)}>
-          <span><small>오늘의 분리배출</small><b>{daily.name}</b><small>{waysText(waysOf(daily)) || '배출 방법 보기'}</small></span>
+          <span><small>오늘의 분리배출</small><b>{daily.name}</b><small>{termsOf(daily.how).join(' · ')}</small></span>
           <Icon name="right" size={18} />
         </button>
       )}

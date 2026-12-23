@@ -104,7 +104,18 @@ async function collect() {
   return [...found].sort((a, b) => a[0].localeCompare(b[0], 'ko')).map(([name, how]) => ({ name, how }));
 }
 
+/** 배출방법 값이 바뀌면 앱의 분류(src/lib/items.ts)도 손봐야 해서, 어떤 값이 몇 개인지 로그에 남겨요. */
+function report(items) {
+  const n = new Map();
+  for (const i of items) n.set(i.how, [...(n.get(i.how) ?? []), i.name]);
+  console.log(`배출방법 ${n.size}가지`);
+  for (const [how, names] of [...n].sort((a, b) => b[1].length - a[1].length).slice(0, 150)) {
+    console.log(`  ${names.length}개 | ${how.replace(/\s+/g, ' ').slice(0, 160)} | ${names.slice(0, 4).join(', ')}`);
+  }
+}
+
 const save = async (data) => {
+  report(data.items);
   await mkdir(dirname(OUT), { recursive: true });
   await writeFile(OUT, JSON.stringify(data));
 };
